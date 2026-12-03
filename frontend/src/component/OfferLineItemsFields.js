@@ -188,6 +188,7 @@ export default function OfferLineItemsFields({
                     <h4 className="text-sm font-semibold text-gray-800 mb-2">Part quantities</h4>
                     <p className="text-xs text-gray-500 mb-2">
                         Optional note per part/material. Entered once, auto-translated for EN/HR.
+                        The unit price is the sale price for this offer only. It does not change the warehouse purchase price.
                     </p>
                     <div className="overflow-x-auto border rounded">
                         <table className="min-w-full text-sm">
@@ -251,8 +252,24 @@ export default function OfferLineItemsFields({
                                                     className="w-full border rounded px-2 py-1 text-black"
                                                 />
                                             </td>
-                                            <td className="px-3 py-2" style={highlightStyle}>
-                                                {formatEuroAmount(getPartUnitPrice(parts[index]))}
+                                            <td className="px-3 py-2">
+                                                <input
+                                                    type="text"
+                                                    inputMode="decimal"
+                                                    value={parts[index]?.pricePerUnit ?? ''}
+                                                    onChange={(e) =>
+                                                        updatePartField(index, { pricePerUnit: e.target.value })
+                                                    }
+                                                    onBlur={(e) => {
+                                                        const next = parseEuroNumber(e.target.value);
+                                                        updatePartField(index, {
+                                                            pricePerUnit: next < 0 ? 0 : next,
+                                                        });
+                                                    }}
+                                                    placeholder="0,00"
+                                                    className="w-28 border rounded px-2 py-1 text-black"
+                                                    aria-label={`Sale price for ${part.label || 'part'}`}
+                                                />
                                             </td>
                                             <td className="px-3 py-2 font-medium" style={highlightStyle}>
                                                 {formatEuroAmount(getPartLineTotal(parts[index]))}

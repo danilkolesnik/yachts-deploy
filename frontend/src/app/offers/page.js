@@ -213,6 +213,7 @@ const OfferPage = () => {
                 "• Set a discount percent and choose whether it applies to the entire offer, services only, or materials only",
                 "• Add services from the price list (optional)",
                 "• Search warehouse parts by name or article number. Green is the official warehouse, gray is the grey warehouse",
+                "• Change a part's unit price on the offer. That sale price stays on the offer and does not change the warehouse purchase price",
                 "• A material typed as not in warehouse is saved only on this offer. It does not create a warehouse card or change stock",
                 "• Create new warehouse part writes a stock card. Choose Official or Unofficial (grey) warehouse in that form",
                 "• Add comment if needed, then click Create",
