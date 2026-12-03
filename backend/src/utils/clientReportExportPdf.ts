@@ -7,7 +7,6 @@ import {
   getPartArticleNumber,
   getPartLabel,
   getServiceName,
-  getServiceQuantity,
   normalizeServices,
   resolveYachtFields,
 } from './pdfFormatters';
@@ -24,14 +23,6 @@ function formatWhen(value: unknown): string {
   if (!value) return '';
   const date = new Date(value as string);
   return isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB');
-}
-
-function formatServiceQuantity(service: any): string {
-  const quantity = getServiceQuantity(service);
-  const unit = String(
-    service?.unitsOfMeasurement ?? service?.value?.unitsOfMeasurement ?? '',
-  ).trim();
-  return unit ? `${quantity} ${escapeHtml(unit)}` : String(quantity);
 }
 
 function descriptionCell(item: any, lang?: string): string {
@@ -59,11 +50,10 @@ export function buildClientReportExportHtml(data: any): string {
           <td>${index + 1}</td>
           <td>${escapeHtml(getServiceName(service, data?.language))}</td>
           <td>${descriptionCell(service, data?.language)}</td>
-          <td>${formatServiceQuantity(service)}</td>
         </tr>`,
         )
         .join('')
-    : `<tr><td colspan="4">${escapeHtml(t.NO_ITEMS)}</td></tr>`;
+    : `<tr><td colspan="3">${escapeHtml(t.NO_ITEMS)}</td></tr>`;
 
   const partRows = parts.length
     ? parts
@@ -163,7 +153,6 @@ export function buildClientReportExportHtml(data: any): string {
           <th>${escapeHtml(t.NO)}</th>
           <th>${escapeHtml(t.SERVICE)}</th>
           <th>${escapeHtml(t.DESCRIPTION)}</th>
-          <th>${escapeHtml(t.QUANTITY)}</th>
         </tr>
       </thead>
       <tbody>${serviceRows}</tbody>

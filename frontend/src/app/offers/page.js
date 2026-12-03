@@ -242,7 +242,7 @@ const OfferPage = () => {
             title: "Archive & History",
             content: [
                 "**Archive & History** — completed, cancelled, archived offers and change log (separate from the active list).",
-                "**Report for a Client** — PDF of a completed offer: services, materials, photos, and video links, without prices.",
+                "**Report for a Client** — PDF for a completed offer when a registry or authority needs proof of work. Services are listed without hours or prices. Materials show quantity only. Photos and video links are included.",
                 "**Export to Excel** — downloads the current filtered list of active offers."
             ]
         }
