@@ -15,7 +15,9 @@ import { PermissionsList } from '@/constants/permissions';
 import { can } from '@/utils/canPermission';
 import {
     ARCHIVE_TABS,
+    isCompletedOfferStatus,
 } from '@/constants/workflowStatus';
+import { downloadClientReportPdf } from '@/utils/exportClientReportPdf';
 
 const StatusBadge = ({ status }) => (
     <span
@@ -50,6 +52,19 @@ const ArchivePageContent = () => {
     const [changeHistory, setChangeHistory] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchValue, setSearchValue] = useState('');
+    const [clientReportLoading, setClientReportLoading] = useState({});
+
+    const handleClientReport = async (offerId) => {
+        setClientReportLoading((prev) => ({ ...prev, [offerId]: true }));
+        try {
+            await downloadClientReportPdf(offerId);
+        } catch (error) {
+            console.error('Error exporting client report:', error);
+            window.alert('Client report is available only for a completed offer.');
+        } finally {
+            setClientReportLoading((prev) => ({ ...prev, [offerId]: false }));
+        }
+    };
 
     const canAccessArchive =
         can(permissions, PermissionsList.ARCHIVE_READ) ||
@@ -252,6 +267,29 @@ const ArchivePageContent = () => {
             sortable: true,
             cell: (row) => <StatusBadge status={row.status} />,
         },
+        ...(activeTab === 'completed'
+            ? [
+                  {
+                      name: 'Report',
+                      cell: (row) =>
+                          isCompletedOfferStatus(row.status) ? (
+                              <button
+                                  type="button"
+                                  onClick={() => handleClientReport(row.id)}
+                                  disabled={clientReportLoading[row.id]}
+                                  className={`px-2 py-1 text-white rounded text-sm ${
+                                      clientReportLoading[row.id]
+                                          ? 'bg-gray-400 cursor-not-allowed'
+                                          : 'bg-cyan-600 hover:bg-cyan-800'
+                                  }`}
+                              >
+                                  {clientReportLoading[row.id] ? '...' : 'Client report'}
+                              </button>
+                          ) : null,
+                      ignoreRowClick: true,
+                  },
+              ]
+            : []),
     ];
 
     const getOrderNumber = (row) => row.offerId || row.offer?.id || row.id;

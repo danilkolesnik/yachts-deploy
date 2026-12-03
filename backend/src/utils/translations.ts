@@ -39,6 +39,12 @@ type TranslationKeys =
   | 'IMAGE_LABEL'
   | 'VIDEO_LABEL'
   | 'VIDEO_FILE_AVAILABLE'
+  | 'CLIENT_REPORT'
+  | 'MATERIALS'
+  | 'UNIT'
+  | 'NO_ITEMS'
+  | 'VIDEO_OPEN_HINT'
+  | 'COMPLETED'
   // Invoice-specific and other labels
   | 'INVOICE'
   | 'INVOICE_HR'
@@ -119,6 +125,12 @@ export const translations: Record<SupportedLanguage, Record<TranslationKeys, str
     IMAGE_LABEL: 'Image',
     VIDEO_LABEL: 'Video',
     VIDEO_FILE_AVAILABLE: 'Video file available at:',
+    CLIENT_REPORT: 'Report for a Client',
+    MATERIALS: 'Materials',
+    UNIT: 'Unit',
+    NO_ITEMS: 'None',
+    VIDEO_OPEN_HINT: 'Open the link to watch the video.',
+    COMPLETED: 'Completed',
     INVOICE: 'INVOICE',
     INVOICE_HR: 'RAČUN',
     PROFORMA_INVOICE: 'PROFORMA INVOICE',
@@ -197,6 +209,12 @@ export const translations: Record<SupportedLanguage, Record<TranslationKeys, str
     IMAGE_LABEL: 'Bild',
     VIDEO_LABEL: 'Video',
     VIDEO_FILE_AVAILABLE: 'Videodatei verfügbar unter:',
+    CLIENT_REPORT: 'Bericht für den Kunden',
+    MATERIALS: 'Materialien',
+    UNIT: 'Einheit',
+    NO_ITEMS: 'Keine',
+    VIDEO_OPEN_HINT: 'Link öffnen, um das Video anzusehen.',
+    COMPLETED: 'Abgeschlossen',
     INVOICE: 'RECHNUNG',
     INVOICE_HR: 'RAČUN',
     PROFORMA_INVOICE: 'PROFORMA RECHNUNG',
@@ -275,6 +293,12 @@ export const translations: Record<SupportedLanguage, Record<TranslationKeys, str
     IMAGE_LABEL: 'Slika',
     VIDEO_LABEL: 'Video',
     VIDEO_FILE_AVAILABLE: 'Video datoteka dostupna na:',
+    CLIENT_REPORT: 'Izvještaj za klijenta',
+    MATERIALS: 'Materijali',
+    UNIT: 'Jedinica',
+    NO_ITEMS: 'Nema',
+    VIDEO_OPEN_HINT: 'Otvorite poveznicu za pregled videa.',
+    COMPLETED: 'Završeno',
     INVOICE: 'RAČUN',
     INVOICE_HR: 'RAČUN',
     PROFORMA_INVOICE: 'PROFORMA RAČUN',

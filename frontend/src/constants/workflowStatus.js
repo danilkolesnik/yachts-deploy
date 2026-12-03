@@ -78,6 +78,10 @@ export function isActiveOfferStatus(status) {
     return ACTIVE_OFFER_STATUSES.includes(normalizeOfferStatus(status));
 }
 
+export function isCompletedOfferStatus(status) {
+    return COMPLETED_OFFER_STATUSES.includes(normalizeOfferStatus(status));
+}
+
 export function isActiveOrderStatus(status) {
     return ACTIVE_ORDER_STATUSES.includes(normalizeOrderStatus(status));
 }

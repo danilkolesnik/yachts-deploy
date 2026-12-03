@@ -6,6 +6,7 @@ import { buildOfferExportHtml } from './offerExportPdf';
 import { buildInvoiceExportHtml } from './invoiceExportPdf';
 import { buildWorkOrderExportHtml } from './workOrderExportPdf';
 import { buildMediaReportExportHtml } from './mediaReportExportPdf';
+import { buildClientReportExportHtml } from './clientReportExportPdf';
 
 async function renderHtmlToPdf(html: string): Promise<Buffer> {
   const browser = await puppeteer.launch({
@@ -39,6 +40,10 @@ export async function createPdfBuffer(data: any, type: string): Promise<Buffer> 
 
     if (normalizedType === 'media-report' || normalizedType === 'media-report-export') {
       return renderHtmlToPdf(buildMediaReportExportHtml(data));
+    }
+
+    if (normalizedType === 'client-report' || normalizedType === 'client-report-export') {
+      return renderHtmlToPdf(buildClientReportExportHtml(data));
     }
 
     const templateName = normalizedType;

@@ -23,11 +23,12 @@ import EditOfferModal from '@/component/modal/EditOfferModal';
 import ExcelJS from 'exceljs';
 import { ClipLoader } from 'react-spinners';
 import { downloadOfferPdf } from '@/utils/exportOfferPdf';
+import { downloadClientReportPdf } from '@/utils/exportClientReportPdf';
 import { downloadInvoicePdfByOffer, sendInvoiceEmailByOffer } from '@/utils/exportInvoicePdf';
 import { getCustomerEmailForOffer } from '@/utils/customerEmail';
 import { sendOfferEmail } from '@/utils/sendOfferEmail';
 import SendEmailModal from '@/ui/SendEmailModal';
-import { isActiveOfferStatus } from '@/constants/workflowStatus';
+import { isActiveOfferStatus, isCompletedOfferStatus } from '@/constants/workflowStatus';
 import { computeOfferTotals, createLineKey, normalizeDiscountScope, normalizeOfferPart, normalizeOfferService, normalizeVatRate, parseEuroNumber, vatRateLabel } from '@/utils/offerLineItems';
 import { getLineDescription } from '@/utils/translateText';
 
@@ -49,6 +50,7 @@ const OfferPage = () => {
     const [createPartModalIsOpen, setCreatePartModalIsOpen] = useState(false);
     const [role, setRole] = useState(null);
     const [pdfExportLoading, setPdfExportLoading] = useState({});
+    const [clientReportLoading, setClientReportLoading] = useState({});
     const [invoicePdfLoading, setInvoicePdfLoading] = useState({});
     const [emailModalOpen, setEmailModalOpen] = useState(false);
     const [emailKind, setEmailKind] = useState('offer');
@@ -240,6 +242,7 @@ const OfferPage = () => {
             title: "Archive & History",
             content: [
                 "**Archive & History** — completed, cancelled, archived offers and change log (separate from the active list).",
+                "**Report for a Client** — PDF of a completed offer: services, materials, photos, and video links, without prices.",
                 "**Export to Excel** — downloads the current filtered list of active offers."
             ]
         }
@@ -303,6 +306,20 @@ const OfferPage = () => {
             name: 'Actions',
             cell: row => (
                 <div className="flex space-x-2 ml-[60px]">
+                    {isCompletedOfferStatus(row.status) ? (
+                        <button
+                            type="button"
+                            onClick={() => handleHistoryClientReport(row)}
+                            disabled={clientReportLoading[row.id]}
+                            className={`px-3 py-1 text-white rounded flex items-center justify-center min-w-[88px] ${
+                                clientReportLoading[row.id]
+                                    ? 'bg-gray-400 cursor-not-allowed'
+                                    : 'bg-cyan-600 hover:bg-cyan-800'
+                            }`}
+                        >
+                            {clientReportLoading[row.id] ? '...' : 'Client report'}
+                        </button>
+                    ) : null}
                     <button
                         onClick={() => handleHistoryExportPdf(row)}
                         disabled={pdfExportLoading[row.id]}
@@ -683,6 +700,18 @@ const OfferPage = () => {
         }
 
         setFilteredHistoryData(filtered);
+    };
+
+    const handleHistoryClientReport = async (row) => {
+        setClientReportLoading(prev => ({ ...prev, [row.id]: true }));
+        try {
+            await downloadClientReportPdf(row.id);
+        } catch (error) {
+            console.error('Error exporting client report:', error);
+            toast.error('Client report is available only for a completed offer');
+        } finally {
+            setClientReportLoading(prev => ({ ...prev, [row.id]: false }));
+        }
     };
 
     const handleHistoryExportPdf = async (row) => {

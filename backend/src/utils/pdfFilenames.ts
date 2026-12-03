@@ -16,6 +16,10 @@ export function workOrderPdfFilename(offerId: string): string {
   return `work-order-${sanitizeDocumentNumber(offerId)}.pdf`;
 }
 
+export function clientReportPdfFilename(offerId: string): string {
+  return `client-report-${sanitizeDocumentNumber(offerId)}.pdf`;
+}
+
 export function resolveEmailPdfFilename(
   type: string,
   data: { id?: string; offerId?: string; invoiceNumber?: string },

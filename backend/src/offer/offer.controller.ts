@@ -3,7 +3,8 @@ import { OfferService } from './offer.service';
 import { CreateOfferDto } from './dto/create-offer.dto';
 import { Request, Response } from 'express';
 import { createPdfBuffer } from '../utils/createPdf';
-import { offerPdfFilename } from '../utils/pdfFilenames';
+import { clientReportPdfFilename, offerPdfFilename } from '../utils/pdfFilenames';
+import { COMPLETED_OFFER_STATUSES, normalizeOfferStatus } from '../utils/workflowStatus';
 import { sendEmail } from '../utils/sendEmail';
 
 @Controller('offer')
@@ -28,6 +29,37 @@ export class OfferController {
   @Get('changes/history')
   getAllOfferChangesHistory() {
     return this.offerService.getOfferHistory();
+  }
+
+  @Get(':id/client-report-pdf')
+  async exportClientReport(@Param('id') id: string, @Res() res: Response) {
+    try {
+      const offer = await this.offerService.getOfferById(id);
+      if (offer.code !== 200) {
+        return res.status(404).json({ message: 'Offer not found' });
+      }
+
+      const status = normalizeOfferStatus(offer.data?.status);
+      if (!COMPLETED_OFFER_STATUSES.includes(status)) {
+        return res.status(400).json({
+          message: 'Client report is available only for a completed offer',
+        });
+      }
+
+      const pdfBuffer = await createPdfBuffer(offer.data, 'client-report');
+      const filename = clientReportPdfFilename(id);
+
+      res.set({
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Length': pdfBuffer.length,
+      });
+
+      res.end(pdfBuffer);
+    } catch (error) {
+      console.error('Error exporting client report PDF:', error);
+      res.status(500).json({ message: 'Error generating PDF' });
+    }
   }
 
   @Get(':id/export-pdf')

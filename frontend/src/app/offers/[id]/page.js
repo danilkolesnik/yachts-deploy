@@ -16,6 +16,7 @@ import { useAppSelector } from '@/lib/hooks';
 import { PermissionsList } from '@/constants/permissions';
 import { can } from '@/utils/canPermission';
 import { downloadOfferPdf } from '@/utils/exportOfferPdf';
+import { downloadClientReportPdf } from '@/utils/exportClientReportPdf';
 import { downloadInvoicePdfByOffer, sendInvoiceEmailByOffer } from '@/utils/exportInvoicePdf';
 import { getCustomerEmailForOffer } from '@/utils/customerEmail';
 import { paymentMethodLabel } from '@/utils/paymentMethod';
@@ -35,7 +36,7 @@ import {
     normalizeOfferService,
 } from '@/utils/offerLineItems';
 import OfferTotalsSummary from '@/component/OfferTotalsSummary';
-import { isActiveOfferStatus } from '@/constants/workflowStatus';
+import { isActiveOfferStatus, isCompletedOfferStatus } from '@/constants/workflowStatus';
 import { getLineDescription } from '@/utils/translateText';
 import { toast } from 'react-toastify';
 
@@ -58,6 +59,7 @@ const OfferDetail = ({ params }) => {
     const [showGallery, setShowGallery] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
     const [pdfExportLoading, setPdfExportLoading] = useState(false);
+    const [clientReportLoading, setClientReportLoading] = useState(false);
     const [invoicePdfLoading, setInvoicePdfLoading] = useState(false);
     const [emailModalOpen, setEmailModalOpen] = useState(false);
     const [emailKind, setEmailKind] = useState('offer');
@@ -210,6 +212,19 @@ const OfferDetail = ({ params }) => {
         setShowGallery(true);
     };
 
+    const handleClientReportPdf = async () => {
+        if (!offer || !id) return;
+        setClientReportLoading(true);
+        try {
+            await downloadClientReportPdf(id);
+        } catch (error) {
+            console.error('Error exporting client report:', error);
+            alert('Error exporting client report. It is available only for a completed offer.');
+        } finally {
+            setClientReportLoading(false);
+        }
+    };
+
     const handleExportPdf = async () => {
         if (!offer || !id) return;
         setPdfExportLoading(true);
@@ -287,6 +302,15 @@ const OfferDetail = ({ params }) => {
                                     disabled={completingOffer}
                                 >
                                     {completingOffer ? 'Completing...' : 'Mark completed'}
+                                </Button>
+                            )}
+                            {isCompletedOfferStatus(offer.status) && (
+                                <Button
+                                    color="cyan"
+                                    onClick={handleClientReportPdf}
+                                    disabled={clientReportLoading}
+                                >
+                                    {clientReportLoading ? 'Generating...' : 'Report for a Client'}
                                 </Button>
                             )}
                             <Button 
