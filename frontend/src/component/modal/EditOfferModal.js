@@ -8,8 +8,11 @@ import ManualOfferPartForm from '@/component/ManualOfferPartForm';
 import {
     buildServiceSelectOptions,
     createLineKey,
+    filterPartSelectOption,
     filterServiceSelectOption,
+    findPartOptionByExactArticle,
     findServiceOptionByExactCode,
+    formatPartOptionLabel,
     getSparePartHighlightColor,
 } from '@/utils/offerLineItems';
 import { ensureDescriptionForLanguage } from '@/utils/translateText';
@@ -39,6 +42,15 @@ const EditOfferModal = ({ isOpen, onClose, onSubmit, formData, handleChange, han
         const exact = findServiceOptionByExactCode(serviceOptions, inputValue);
         if (exact) {
             setPendingService(exact);
+        }
+        return inputValue;
+    };
+
+    const handlePartInputChange = (inputValue, { action }) => {
+        if (action !== 'input-change') return inputValue;
+        const exact = findPartOptionByExactArticle(combinedParts, inputValue);
+        if (exact) {
+            setPendingPart(exact);
         }
         return inputValue;
     };
@@ -279,10 +291,15 @@ const EditOfferModal = ({ isOpen, onClose, onSubmit, formData, handleChange, han
                             options={combinedParts}
                             value={pendingPart}
                             onChange={(option) => setPendingPart(option)}
-                            placeholder="Select a part to add…"
+                            onInputChange={handlePartInputChange}
+                            filterOption={filterPartSelectOption}
+                            formatOptionLabel={formatPartOptionLabel}
+                            placeholder="Search by name or article number…"
                             isClearable
                             isSearchable
                             menuPortalTarget={typeof window !== 'undefined' ? document.body : null}
+                            menuPlacement="auto"
+                            menuPosition="fixed"
                             menuShouldScrollIntoView={false}
                             styles={{
                                 control: (provided) => ({ ...provided }),
@@ -299,6 +316,9 @@ const EditOfferModal = ({ isOpen, onClose, onSubmit, formData, handleChange, han
                         Add line
                     </Button>
                 </div>
+                <p className="text-xs text-gray-500 mt-1">
+                    Search by part name or article number. An exact article selects that part. Green is the official warehouse, gray is the grey warehouse.
+                </p>
             </div>
             <Button type="button" onClick={openCreatePartModal} color="blue" variant="outlined">
                 Create new warehouse part

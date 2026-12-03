@@ -211,6 +211,9 @@ export default function OfferLineItemsFields({
                                         <tr key={lineKey} className="border-t align-top">
                                             <td className="px-3 py-2" style={highlightStyle}>
                                                 <div>{part.label}</div>
+                                                {part.articleNumber ? (
+                                                    <div className="text-xs text-gray-500">Art. {part.articleNumber}</div>
+                                                ) : null}
                                                 {part.unitsOfMeasurement ? (
                                                     <div className="text-xs text-gray-500">{part.unitsOfMeasurement}</div>
                                                 ) : null}

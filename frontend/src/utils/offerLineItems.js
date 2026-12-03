@@ -64,6 +64,33 @@ export function filterServiceSelectOption(option, rawInput) {
     return code.includes(q) || en.includes(q) || hr.includes(q) || label.includes(q);
 }
 
+/** Match typed text against a warehouse part name or article number. */
+export function filterPartSelectOption(option, rawInput) {
+    const q = String(rawInput || '').trim().toLowerCase();
+    if (!q) return true;
+    const article = String(option?.data?.articleNumber || '').toLowerCase();
+    const name = String(option?.data?.label || option?.label || '').toLowerCase();
+    return article.includes(q) || name.includes(q);
+}
+
+/** One exact article match (case-insensitive) selects that part. Several matches stay in the list. */
+export function findPartOptionByExactArticle(options = [], rawInput) {
+    const q = String(rawInput || '').trim().toLowerCase();
+    if (!q) return null;
+    const matches = (options || []).filter(
+        (opt) => String(opt?.articleNumber || '').trim().toLowerCase() === q,
+    );
+    return matches.length === 1 ? matches[0] : null;
+}
+
+/** Dropdown text: name, article, and which warehouse the card belongs to. */
+export function formatPartOptionLabel(part) {
+    const name = String(part?.label || part?.partName || part?.name || '').trim();
+    const article = String(part?.articleNumber || '').trim();
+    const place = part?.unofficially ? 'Grey warehouse' : 'Official warehouse';
+    return article ? `${name} · Art. ${article} · ${place}` : `${name} · ${place}`;
+}
+
 /** Exact code match (case-insensitive) for auto-select when user types a cipher. */
 export function findServiceOptionByExactCode(options = [], rawInput) {
     const q = String(rawInput || '').trim().toLowerCase();

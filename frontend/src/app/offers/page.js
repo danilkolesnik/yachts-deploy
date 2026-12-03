@@ -212,7 +212,9 @@ const OfferPage = () => {
                 "• Choose 25% VAT or 0% VAT. The total is recalculated from the selected rate",
                 "• Set a discount percent and choose whether it applies to the entire offer, services only, or materials only",
                 "• Add services from the price list (optional)",
-                "• Add parts from official or unofficial warehouse, or type a material that is not in stock (optional)",
+                "• Search warehouse parts by name or article number. Green is the official warehouse, gray is the grey warehouse",
+                "• A material typed as not in warehouse is saved only on this offer. It does not create a warehouse card or change stock",
+                "• Create new warehouse part writes a stock card. Choose Official or Unofficial (grey) warehouse in that form",
                 "• Add comment if needed, then click Create",
                 "",
                 "You can create new services or parts from the modal via the links."
