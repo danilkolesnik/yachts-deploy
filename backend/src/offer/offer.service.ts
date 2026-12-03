@@ -22,7 +22,7 @@ import {
   normalizeOfferStatus,
   resolveWorkflowBucket,
 } from 'src/utils/workflowStatus';
-import { normalizeVatRate } from 'src/utils/offerTotals';
+import { normalizeDiscountScope, normalizeVatRate } from 'src/utils/offerTotals';
 
 export type OfferVersionEntry = {
   versionNumber: number;
@@ -51,6 +51,7 @@ const OFFER_FIELD_LABELS: Record<string, string> = {
   vatRate: 'VAT rate',
   discountAmount: 'Discount (EUR)',
   discountPercent: 'Discount (%)',
+  discountScope: 'Discount applies to',
   yachtName: 'Yacht name',
   yachtModel: 'Yacht model',
   countryCode: 'Country code',
@@ -546,6 +547,7 @@ export class OfferService {
           vatRate: normalizeVatRate(data.vatRate),
           discountAmount: Math.max(0, Number(data.discountAmount) || 0),
           discountPercent: Math.max(0, Math.min(100, Number(data.discountPercent) || 0)),
+          discountScope: normalizeDiscountScope(data.discountScope),
           versions: [],
           createdAt: new Date(),
         })
@@ -615,6 +617,7 @@ export class OfferService {
         0,
         Math.min(100, Number(data.discountPercent ?? offer.discountPercent) || 0),
       ),
+      discountScope: normalizeDiscountScope(data.discountScope ?? offer.discountScope),
       imageUrls: data.imageUrls ?? offer.imageUrls ?? [],
       videoUrls: data.videoUrls ?? offer.videoUrls ?? [],
     };
@@ -802,6 +805,7 @@ export class OfferService {
         ...yachtData,
         paymentMethod: normalizePaymentMethod(data.paymentMethod ?? offer.paymentMethod),
         vatRate: normalizeVatRate(data.vatRate ?? offer.vatRate),
+        discountScope: normalizeDiscountScope(data.discountScope ?? offer.discountScope),
         ...(enrichedParts !== undefined ? { parts: enrichedParts } : {}),
         services: Array.isArray(data.services)
           ? data.services

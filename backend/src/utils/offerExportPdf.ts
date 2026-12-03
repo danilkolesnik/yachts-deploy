@@ -17,7 +17,7 @@ import {
   normalizeServices,
   resolveYachtFields,
 } from './pdfFormatters';
-import { computeOfferTotals, formatVatRateLabel, normalizeVatRate } from './offerTotals';
+import { computeOfferTotals, formatDiscountScopeSuffix, formatVatRateLabel, normalizeVatRate } from './offerTotals';
 
 function applyOfferTranslations(template: string, lang?: string, vatRate?: unknown): string {
   const t = getTranslations(lang);
@@ -57,7 +57,7 @@ function applyOfferTranslations(template: string, lang?: string, vatRate?: unkno
     .replace('Provided Services / Pružene usluge:', `${t.PROVIDED_SERVICES}:`)
     .replace('<th>Service / Servis</th>', `<th>${t.SERVICE}</th>`)
     .replace('IZNOS / AMOUNT:', `${t.GROSS_AMOUNT}:`)
-    .replace('Discount / Rabat:', `${t.DISCOUNT_LABEL}:`)
+    .replace('Discount / Rabat', `${t.DISCOUNT_LABEL}`)
     .replace('UKUPNO / SUBTOTAL:', `${t.SUBTOTAL_AFTER_DISCOUNT}:`)
     .replace('PDV (25%) / VAT (25%):', `${formatVatRateLabel(lang, vatRate)}:`)
     .replace('TOTAL AMOUNT / SVEUKUPNI IZNOS:', `${t.TOTAL_AMOUNT}:`)
@@ -133,6 +133,7 @@ export function buildOfferExportHtml(data: any): string {
     exportData.discountAmount,
     exportData.discountPercent,
     normalizeVatRate(exportData.vatRate),
+    exportData.discountScope,
   );
 
   const imagesHtml =
@@ -202,6 +203,7 @@ export function buildOfferExportHtml(data: any): string {
     .replace('{{totalPriceAllServices}}', formatMoney(totalPriceAllServices))
     .replace('{{grossAmount}}', formatMoney(totals.grossAmount))
     .replace('{{discountAmount}}', formatMoney(totals.discountAmount))
+    .replace('{{discountScope}}', formatDiscountScopeSuffix(exportData.language, totals.discountScope))
     .replace('{{discountPercent}}', formatMoney(totals.discountPercent))
     .replace('{{subtotalAfterDiscount}}', formatMoney(totals.subtotalAfterDiscount))
     .replace('{{vatAmount}}', formatMoney(totals.vatAmount))

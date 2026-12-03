@@ -13,7 +13,7 @@ import {
     getSparePartHighlightColor,
 } from '@/utils/offerLineItems';
 import { ensureDescriptionForLanguage } from '@/utils/translateText';
-import { normalizeVatRate } from '@/utils/offerLineItems';
+import { DISCOUNT_SCOPES, normalizeDiscountScope, normalizeVatRate } from '@/utils/offerLineItems';
 import OfferTotalsSummary from '@/component/OfferTotalsSummary';
 import { PAYMENT_METHODS } from '@/utils/paymentMethod';
 
@@ -316,6 +316,19 @@ const EditOfferModal = ({ isOpen, onClose, onSubmit, formData, handleChange, han
                 onPartsChange={(nextParts) => handleSelectChange(nextParts, 'parts')}
             />
 
+            <Select
+                label="Apply discount to"
+                value={normalizeDiscountScope(formData.discountScope)}
+                onChange={(value) => handleSelectChange(value, 'discountScope')}
+                className="text-black"
+                labelProps={{ className: "text-black" }}
+            >
+                {DISCOUNT_SCOPES.map((scope) => (
+                    <Option key={scope.value} value={scope.value} className="text-black">
+                        {scope.label}
+                    </Option>
+                ))}
+            </Select>
             <Input
                 label="Discount (%)"
                 name="discountPercent"

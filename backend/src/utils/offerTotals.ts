@@ -27,12 +27,32 @@ export function formatVatRateLabel(language: string | undefined, rate: unknown):
   return `VAT (${percent}%)`;
 }
 
+export type DiscountScope = 'all' | 'services' | 'materials';
+
+export function normalizeDiscountScope(value: unknown): DiscountScope {
+  const key = String(value ?? '').trim().toLowerCase();
+  if (key === 'services' || key === 'materials') return key;
+  return 'all';
+}
+
+export function formatDiscountScopeSuffix(language: string | undefined, scope: unknown): string {
+  const key = normalizeDiscountScope(scope);
+  const lang = String(language || 'en').toLowerCase();
+  const labels = lang.startsWith('hr')
+    ? { all: 'cijela ponuda', services: 'usluge', materials: 'materijali' }
+    : lang.startsWith('de')
+      ? { all: 'gesamtes Angebot', services: 'Dienstleistungen', materials: 'Materialien' }
+      : { all: 'entire offer', services: 'services', materials: 'materials' };
+  return ` (${labels[key]})`;
+}
+
 export type OfferTotals = {
   partsTotal: number;
   servicesTotal: number;
   grossAmount: number;
   discountPercent: number;
   discountAmount: number;
+  discountScope: DiscountScope;
   subtotalAfterDiscount: number;
   vatAmount: number;
   grandTotal: number;
@@ -68,6 +88,7 @@ export function computeOfferTotals(
   discountAmount = 0,
   discountPercent = 0,
   vatRate = DEFAULT_OFFER_VAT_RATE,
+  discountScope: unknown = 'all',
 ): OfferTotals {
   const partsList = Array.isArray(parts) ? parts : [];
   const servicesList = normalizeServices(services);
@@ -84,8 +105,11 @@ export function computeOfferTotals(
   );
 
   const grossAmount = partsTotal + servicesTotal;
+  const scope = normalizeDiscountScope(discountScope);
+  const discountBase =
+    scope === 'services' ? servicesTotal : scope === 'materials' ? partsTotal : grossAmount;
   const { discount, effectivePercent } = resolveDiscount(
-    grossAmount,
+    discountBase,
     discountAmount,
     discountPercent,
   );
@@ -100,6 +124,7 @@ export function computeOfferTotals(
     grossAmount,
     discountPercent: effectivePercent,
     discountAmount: discount,
+    discountScope: scope,
     subtotalAfterDiscount,
     vatAmount,
     grandTotal,

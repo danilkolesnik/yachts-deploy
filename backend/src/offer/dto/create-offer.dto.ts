@@ -35,4 +35,5 @@ export class CreateOfferDto {
     vatRate?: number;
     discountAmount?: number;
     discountPercent?: number;
+    discountScope?: 'all' | 'services' | 'materials';
 }

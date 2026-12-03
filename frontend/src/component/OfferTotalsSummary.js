@@ -1,4 +1,4 @@
-import { computeOfferTotals, formatEuroAmount } from '@/utils/offerLineItems';
+import { computeOfferTotals, discountScopeLabel, formatEuroAmount } from '@/utils/offerLineItems';
 
 export default function OfferTotalsSummary({ offer }) {
     if (!offer) return null;
@@ -14,7 +14,7 @@ export default function OfferTotalsSummary({ offer }) {
     const rows = [
         { label: 'Amount / IZNOS', value: `${formatEuroAmount(totals.grossAmount)} €` },
         {
-            label: 'Discount / rabat',
+            label: `Discount / rabat (${discountScopeLabel(totals.discountScope)})`,
             value:
                 totals.discountAmount > 0
                     ? `${formatEuroAmount(totals.discountPercent)}% (${formatEuroAmount(totals.discountAmount)} €)`

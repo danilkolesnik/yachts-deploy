@@ -149,12 +149,32 @@ export function vatRateLabel(value) {
     return `${Math.round(normalizeVatRate(value) * 100)}% VAT`;
 }
 
-export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg, discountPercentArg, vatRateArg) {
+export const DISCOUNT_SCOPES = [
+    { value: 'all', label: 'Entire offer' },
+    { value: 'services', label: 'Services only' },
+    { value: 'materials', label: 'Materials only' },
+];
+
+export function normalizeDiscountScope(value) {
+    const key = String(value || '').trim().toLowerCase();
+    if (key === 'services' || key === 'materials') return key;
+    return 'all';
+}
+
+export function discountScopeLabel(value) {
+    const key = normalizeDiscountScope(value);
+    if (key === 'services') return 'services';
+    if (key === 'materials') return 'materials';
+    return 'entire offer';
+}
+
+export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg, discountPercentArg, vatRateArg, discountScopeArg) {
     let parts = [];
     let services = [];
     let discountAmount = 0;
     let discountPercent = 0;
     let vatRate = DEFAULT_OFFER_VAT_RATE;
+    let discountScope = 'all';
 
     if (Array.isArray(offerOrParts) || servicesArg !== undefined) {
         parts = Array.isArray(offerOrParts) ? offerOrParts : [];
@@ -162,6 +182,7 @@ export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg,
         discountAmount = parseEuroNumber(discountAmountArg);
         discountPercent = parseEuroNumber(discountPercentArg);
         vatRate = normalizeVatRate(vatRateArg);
+        discountScope = normalizeDiscountScope(discountScopeArg);
     } else {
         const offer = offerOrParts || {};
         parts = Array.isArray(offer.parts) ? offer.parts : [];
@@ -169,6 +190,7 @@ export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg,
         discountAmount = parseEuroNumber(offer.discountAmount);
         discountPercent = parseEuroNumber(offer.discountPercent);
         vatRate = normalizeVatRate(offer.vatRate);
+        discountScope = normalizeDiscountScope(offer.discountScope);
     }
 
     const partsTotal = parts.reduce(
@@ -181,6 +203,8 @@ export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg,
         0,
     );
     const grossAmount = partsTotal + servicesTotal;
+    const discountBase =
+        discountScope === 'services' ? servicesTotal : discountScope === 'materials' ? partsTotal : grossAmount;
 
     const percent = Math.max(0, Math.min(100, discountPercent));
     const amountInput = Math.max(0, parseEuroNumber(discountAmount));
@@ -188,11 +212,11 @@ export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg,
     let discount = 0;
     let effectivePercent = 0;
     if (percent > 0) {
-        discount = Math.min(grossAmount, (grossAmount * percent) / 100);
+        discount = Math.min(discountBase, (discountBase * percent) / 100);
         effectivePercent = percent;
     } else if (amountInput > 0) {
-        discount = Math.min(grossAmount, amountInput);
-        effectivePercent = grossAmount > 0 ? (discount / grossAmount) * 100 : 0;
+        discount = Math.min(discountBase, amountInput);
+        effectivePercent = discountBase > 0 ? (discount / discountBase) * 100 : 0;
     }
 
     const subtotalAfterDiscount = grossAmount - discount;
@@ -205,6 +229,7 @@ export function computeOfferTotals(offerOrParts, servicesArg, discountAmountArg,
         grossAmount,
         discountPercent: effectivePercent,
         discountAmount: discount,
+        discountScope,
         subtotalAfterDiscount,
         vatAmount,
         vatRate,

@@ -28,7 +28,7 @@ import { getCustomerEmailForOffer } from '@/utils/customerEmail';
 import { sendOfferEmail } from '@/utils/sendOfferEmail';
 import SendEmailModal from '@/ui/SendEmailModal';
 import { isActiveOfferStatus } from '@/constants/workflowStatus';
-import { computeOfferTotals, createLineKey, normalizeOfferPart, normalizeOfferService, normalizeVatRate, parseEuroNumber, vatRateLabel } from '@/utils/offerLineItems';
+import { computeOfferTotals, createLineKey, normalizeDiscountScope, normalizeOfferPart, normalizeOfferService, normalizeVatRate, parseEuroNumber, vatRateLabel } from '@/utils/offerLineItems';
 import { getLineDescription } from '@/utils/translateText';
 
 const OfferPage = () => {
@@ -102,6 +102,7 @@ const OfferPage = () => {
         vatRate: '0.25',
         discountAmount: '',
         discountPercent: '',
+        discountScope: 'all',
     });
 
     const [createServiceFormData, setCreateServiceFormData] = useState({
@@ -153,6 +154,7 @@ const OfferPage = () => {
         vatRate: '0.25',
         discountAmount: '',
         discountPercent: '',
+        discountScope: 'all',
     });
 
     const [filters, setFilters] = useState({
@@ -208,6 +210,7 @@ const OfferPage = () => {
                 "• Customer is filled from the yacht owner",
                 "• Choose a payment method: Cash, Invoice, or TBA if it will be decided later",
                 "• Choose 25% VAT or 0% VAT. The total is recalculated from the selected rate",
+                "• Set a discount percent and choose whether it applies to the entire offer, services only, or materials only",
                 "• Add services from the price list (optional)",
                 "• Add parts from official or unofficial warehouse, or type a material that is not in stock (optional)",
                 "• Add comment if needed, then click Create",
@@ -1223,6 +1226,7 @@ const OfferPage = () => {
                 services: normalizedServices,
                 parts: normalizedParts,
                 discountPercent: Math.max(0, Math.min(100, Number(formData.discountPercent) || 0)),
+                discountScope: normalizeDiscountScope(formData.discountScope),
                 vatRate: normalizeVatRate(formData.vatRate),
                 discountAmount: 0,
                 price: 0,
@@ -1270,6 +1274,7 @@ const OfferPage = () => {
                     language: 'en',
                     paymentMethod: 'tba',
                     vatRate: '0.25',
+                    discountScope: 'all',
                     discountAmount: '',
         discountPercent: '',
                 });
@@ -1340,6 +1345,7 @@ const OfferPage = () => {
             language: row.language || 'en',
             paymentMethod: row.paymentMethod || 'tba',
             vatRate: normalizeVatRate(row.vatRate) === 0 ? '0' : '0.25',
+            discountScope: normalizeDiscountScope(row.discountScope),
             discountAmount: '',
             discountPercent: derivedDiscountPercent,
         });
@@ -1621,6 +1627,7 @@ const OfferPage = () => {
                     ? editFormData.parts.map((part) => normalizeOfferPart(part)).filter((p) => p.label)
                     : [],
                 discountPercent: Math.max(0, Math.min(100, Number(editFormData.discountPercent) || 0)),
+                discountScope: normalizeDiscountScope(editFormData.discountScope),
                 vatRate: normalizeVatRate(editFormData.vatRate),
                 discountAmount: 0,
             };

@@ -17,7 +17,7 @@ import {
   getServiceLineTotal,
   normalizeServices,
 } from './pdfFormatters';
-import { computeOfferTotals, formatVatRateLabel, normalizeVatRate } from './offerTotals';
+import { computeOfferTotals, formatDiscountScopeSuffix, formatVatRateLabel, normalizeVatRate } from './offerTotals';
 
 function resolveInvoiceOfferNumber(data: any): string {
   return String(data?.offerId || data?.invoiceNumber || '').trim();
@@ -55,7 +55,7 @@ function applyInvoiceTranslations(template: string, lang?: string, vatRate?: unk
     .replace('Products / Proizvodi', `${t.PRODUCTS}`)
     .replace('Provided Services / Pružene usluge:', `${t.PROVIDED_SERVICES}:`)
     .replace('IZNOS / AMOUNT:', `${t.GROSS_AMOUNT}:`)
-    .replace('Discount / Rabat:', `${t.DISCOUNT_LABEL}:`)
+    .replace('Discount / Rabat', `${t.DISCOUNT_LABEL}`)
     .replace('UKUPNO / SUBTOTAL:', `${t.SUBTOTAL_AFTER_DISCOUNT}:`)
     .replace('PDV (25%) / VAT (25%):', `${formatVatRateLabel(lang, vatRate)}:`)
     .replace('TOTAL AMOUNT / SVEUKUPNI IZNOS:', `${t.TOTAL_AMOUNT}:`)
@@ -87,6 +87,7 @@ export function computeInvoiceTotals(
   discountAmount = 0,
   discountPercent = 0,
   vatRate?: unknown,
+  discountScope?: unknown,
 ) {
   return computeOfferTotals(
     parts,
@@ -94,6 +95,7 @@ export function computeInvoiceTotals(
     discountAmount,
     discountPercent,
     normalizeVatRate(vatRate),
+    discountScope,
   );
 }
 
@@ -109,6 +111,7 @@ export function buildInvoiceExportHtml(data: any): string {
     data?.discountAmount,
     data?.discountPercent,
     data?.vatRate,
+    data?.discountScope,
   );
 
   const invoiceTableRows = parts
@@ -171,6 +174,7 @@ export function buildInvoiceExportHtml(data: any): string {
     .replace('{{invoiceTableRows}}', invoiceTableRows)
     .replace('{{invoiceServicesRows}}', invoiceServicesRows)
     .replace('{{grossAmount}}', formatMoney(totals.grossAmount))
+    .replace('{{discountScope}}', formatDiscountScopeSuffix(data?.language, totals.discountScope))
     .replace('{{discountPercent}}', formatMoney(totals.discountPercent))
     .replace('{{discountAmount}}', formatMoney(totals.discountAmount))
     .replace('{{subtotalAfterDiscount}}', formatMoney(totals.subtotalAfterDiscount))
