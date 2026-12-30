@@ -7,6 +7,7 @@ import OfferLineItemsFields from '@/component/OfferLineItemsFields';
 import ManualOfferPartForm from '@/component/ManualOfferPartForm';
 import {
     buildServiceSelectOptions,
+    catalogServiceLineDescriptions,
     createLineKey,
     filterPartSelectOption,
     filterServiceSelectOption,
@@ -65,8 +66,7 @@ const EditOfferModal = ({ isOpen, onClose, onSubmit, formData, handleChange, han
                     ...category,
                     lineKey: createLineKey(),
                     quantity: 1,
-                    descriptionEn: '',
-                    descriptionHr: '',
+                    ...catalogServiceLineDescriptions(category),
                 },
             ],
             'services',

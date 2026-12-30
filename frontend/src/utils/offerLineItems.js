@@ -91,15 +91,23 @@ export function formatPartOptionLabel(part) {
     return article ? `${name} · Art. ${article} · ${place}` : `${name} · ${place}`;
 }
 
-/** Exact code match (case-insensitive) for auto-select when user types a cipher. */
+/** One exact code match (case-insensitive) selects that service. Several matches stay in the list. */
 export function findServiceOptionByExactCode(options = [], rawInput) {
     const q = String(rawInput || '').trim().toLowerCase();
     if (!q) return null;
-    return (
-        options.find(
-            (opt) => String(opt.serviceCode || '').trim().toLowerCase() === q,
-        ) || null
+    const matches = (options || []).filter(
+        (opt) => String(opt.serviceCode || '').trim().toLowerCase() === q,
     );
+    return matches.length === 1 ? matches[0] : null;
+}
+
+/** Catalog notes such as "From 800*" or "On request" become the offer line description. */
+export function catalogServiceLineDescriptions(category) {
+    const note = String(category?.description || '').trim();
+    return {
+        descriptionEn: note,
+        descriptionHr: note,
+    };
 }
 
 export function normalizeOfferPart(part) {
@@ -318,8 +326,7 @@ export function mergeSelectedServices(previous = [], selected = []) {
                 ...sel,
                 lineKey: createLineKey(),
                 quantity: 1,
-                descriptionEn: '',
-                descriptionHr: '',
+                ...catalogServiceLineDescriptions(sel),
             });
             keptCounts.set(key, have + 1);
         }

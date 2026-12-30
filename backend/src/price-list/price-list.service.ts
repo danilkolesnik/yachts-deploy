@@ -1,16 +1,44 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Pricelist } from './entities/pricelist.entity';
+import { CatalogRevision } from './entities/catalog-revision.entity';
 import { CreatePricelistDto } from './dto/pricelist.dto';
 import { parseEuroNumber } from 'src/utils/pdfFormatters';
+import { ASM_PRICELIST_2026, ASM_PRICELIST_REVISION } from './asm-pricelist-2026';
 
 @Injectable()
-export class PricelistService {
+export class PricelistService implements OnModuleInit {
+  private readonly logger = new Logger(PricelistService.name);
+
   constructor(
     @InjectRepository(Pricelist)
     private readonly pricelistRepository: Repository<Pricelist>,
+    @InjectRepository(CatalogRevision)
+    private readonly catalogRevisionRepository: Repository<CatalogRevision>,
   ) {}
+
+  async onModuleInit() {
+    await this.pricelistRepository.manager.transaction(async (manager) => {
+      const current = await manager.findOne(CatalogRevision, {
+        where: { id: 'pricelist' },
+      });
+      if (current?.revision === ASM_PRICELIST_REVISION) return;
+
+      await manager.clear(Pricelist);
+      await manager.save(
+        Pricelist,
+        ASM_PRICELIST_2026.map((item) => manager.create(Pricelist, item)),
+      );
+      await manager.save(CatalogRevision, {
+        id: 'pricelist',
+        revision: ASM_PRICELIST_REVISION,
+      });
+      this.logger.log(
+        `Replaced price list with ${ASM_PRICELIST_2026.length} services (${ASM_PRICELIST_REVISION})`,
+      );
+    });
+  }
 
   async create(data: CreatePricelistDto) {
     if (!data.serviceName || data.priceInEuroWithoutVAT === undefined) {

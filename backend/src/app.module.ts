@@ -20,6 +20,7 @@ import { File } from './upload/entities/file.entity';
 import { offer } from './offer/entities/offer.entity';
 import { order } from './order/entities/order.entity';
 import { Pricelist } from './price-list/entities/pricelist.entity';
+import { CatalogRevision } from './price-list/entities/catalog-revision.entity';
 import { warehouse } from './warehouse/entities/warehouse.entity';
 import { WarehouseHistory } from './warehouse/entities/warehouseHistory.entity';
 import { OfferHistory } from './offer/entities/offer-history.entity';
@@ -52,6 +53,7 @@ const typeOrmEntities = [
   offer,
   order,
   Pricelist,
+  CatalogRevision,
   warehouse,
   WarehouseHistory,
   OfferHistory,

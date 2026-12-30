@@ -25,6 +25,7 @@ const PriceListPage = () => {
         serviceCode: '',
         priceInEuroWithoutVAT: '',
         unitsOfMeasurement: '',
+        description: '',
         subServices: [],
     });
     const [filteredData, setFilteredData] = useState([]);
@@ -227,12 +228,17 @@ const PriceListPage = () => {
         },
         {
             name: 'Price in EURO without VAT',
-            selector: row => `${row.priceInEuroWithoutVAT || ''}€`,
+            selector: row => `${row.priceInEuroWithoutVAT ?? ''}€`,
             sortable: true,
         },
         {
             name: 'Units of Measurement',
             selector: row => row.unitsOfMeasurement,
+            sortable: true,
+        },
+        {
+            name: 'Description',
+            selector: row => row.description || '',
             sortable: true,
         },
         {
@@ -284,7 +290,7 @@ const PriceListPage = () => {
                 case String(formData.serviceNameHr || '').trim() === '':
                     toast.error("Error: Service Name (HR) is required");
                     return;
-                case formData.priceInEuroWithoutVAT.trim() === '':
+                case String(formData.priceInEuroWithoutVAT ?? '').trim() === '':
                     toast.error("Error: Price in EURO without VAT is required");
                     return;
                 case formData.unitsOfMeasurement.trim() === '':
@@ -321,12 +327,13 @@ const PriceListPage = () => {
             serviceName: row.serviceName,
             serviceNameHr: row.serviceNameHr || '',
             serviceCode: row.serviceCode || '',
-            priceInEuroWithoutVAT: row.priceInEuroWithoutVAT || '',
+            priceInEuroWithoutVAT: row.priceInEuroWithoutVAT ?? '',
             unitsOfMeasurement: row.unitsOfMeasurement || '',
+            description: row.description || '',
             subServices: row.subServices || [],
         });
         // Set price input value for display
-        if (row.priceInEuroWithoutVAT) {
+        if (row.priceInEuroWithoutVAT !== undefined && row.priceInEuroWithoutVAT !== null && row.priceInEuroWithoutVAT !== '') {
             const num = parseFloat(row.priceInEuroWithoutVAT) || 0;
             setPriceInputValue(num.toFixed(2).replace('.', ','));
         } else {
@@ -399,6 +406,7 @@ const PriceListPage = () => {
             serviceCode: '',
             priceInEuroWithoutVAT: '',
             unitsOfMeasurement: '',
+            description: '',
             subServices: [],
         });
         setPriceInputValue('');
@@ -496,8 +504,9 @@ const PriceListPage = () => {
             'Sub-services': row.subServices && Array.isArray(row.subServices) && row.subServices.length > 0
                 ? row.subServices.map(sub => `${sub.name} (${sub.size})`).join(', ')
                 : '',
-            'Price in EURO without VAT': `${row.priceInEuroWithoutVAT || ''}€`,
-            'Units of Measurement': row.unitsOfMeasurement || ''
+            'Price in EURO without VAT': `${row.priceInEuroWithoutVAT ?? ''}€`,
+            'Units of Measurement': row.unitsOfMeasurement || '',
+            'Description': row.description || ''
         }));
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Price List');
@@ -590,6 +599,7 @@ const PriceListPage = () => {
                                         <th>Sub-services</th>
                                         <th>Price in EURO without VAT</th>
                                         <th>Units of Measurement</th>
+                                        <th>Description</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -604,8 +614,9 @@ const PriceListPage = () => {
                                                     : ''
                                                 }
                                             </td>
-                                            <td>{`${row.priceInEuroWithoutVAT || ''}€`}</td>
+                                            <td>{`${row.priceInEuroWithoutVAT ?? ''}€`}</td>
                                             <td>{row.unitsOfMeasurement || ''}</td>
+                                            <td>{row.description || ''}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -936,7 +947,17 @@ const PriceListPage = () => {
                                 <Option className="text-black" value="pcs.">pcs. (pieces)</Option>
                                 <Option className="text-black" value="hrs.">hrs. (hours)</Option>
                                 <Option className="text-black" value="km">km (kilometers)</Option>
+                                <Option className="text-black" value="m²">m² (square meters)</Option>
+                                <Option className="text-black" value="NM">NM (nautical miles)</Option>
                             </Select>
+
+                            <Input
+                                label="Description"
+                                name="description"
+                                value={formData.description}
+                                onChange={handleChange}
+                                placeholder="e.g. From 800*, On request"
+                            />
 
                             {/* Sub-services Section */}
                             <div className="space-y-4 border-t pt-4">

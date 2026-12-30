@@ -8,6 +8,7 @@ import OfferLineItemsFields from '@/component/OfferLineItemsFields';
 import ManualOfferPartForm from '@/component/ManualOfferPartForm';
 import {
     buildServiceSelectOptions,
+    catalogServiceLineDescriptions,
     createLineKey,
     filterPartSelectOption,
     filterServiceSelectOption,
@@ -87,8 +88,7 @@ const CreateOfferModal = ({
                     ...category,
                     lineKey: createLineKey(),
                     quantity: 1,
-                    descriptionEn: '',
-                    descriptionHr: '',
+                    ...catalogServiceLineDescriptions(category),
                 },
             ],
             'services',
